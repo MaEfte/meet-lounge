@@ -72,13 +72,11 @@ export function AuthPanel({ mode, note, onClose, email: initialEmail, phone: ini
             {msg && <p className={msg === t('auth.profileSaved') ? 'muted sm' : 'err'} role="status">{msg}</p>}
             <div className="auth-actions">
               <button type="submit" className="btn sm" disabled={busy || !phone.trim()}>{t('common.save')}</button>
-              <button type="button" className="btn ghost sm" disabled={busy} onClick={() => void a.signOut()}>{t('auth.signOut')}</button>
             </div>
           </form>
         ) : a.email ? (
           <div className="auth-content">
             <p className="muted sm">{t('auth.signedInAs', { email: a.email })}</p>
-            <button type="button" className="btn ghost sm" style={{ justifySelf: 'start' }} onClick={() => void a.signOut()}>{t('auth.signOut')}</button>
           </div>
         ) : (
           <form className="auth-form" onSubmit={(e) => {

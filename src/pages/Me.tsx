@@ -57,14 +57,38 @@ export function MePage() {
     } else if (dialog.open) dialog.close()
   }, [data, placedN])
   const frame = (c: React.ReactNode) => <Frame title={t('me.title')} caps={t('me.sub')}>{c}</Frame>
-  const accountButton = auth.configured && (
-    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-      <button type="button" className="btn ghost sm" onClick={() => setAuthOpen(true)}>
-        <Icon name="user" size={16} />{t(auth.email ? 'auth.customerAccount' : 'auth.customerSignIn')}
-      </button>
-    </div>
+  const accountPanel = auth.configured && (
+    <section className="profile-panel" aria-label={t('me.customerProfile')}>
+      <div className="profile-avatar"><Icon name="user" size={24} /></div>
+      <div className="profile-summary">
+        <div className="profile-heading">
+          <div className="profile-name">
+            <span className="profile-kicker">{t('me.customerProfile')}</span>
+            <h2>{auth.email ? auth.profile?.fullName.trim() || auth.email : t('me.guestAccount')}</h2>
+          </div>
+          <span className={`profile-status${auth.email ? ' is-member' : ''}`}>
+            {t(auth.email ? 'me.member' : 'me.guest')}
+          </span>
+        </div>
+        {auth.email ? (
+          <dl className="profile-details">
+            <div><dt>{t('auth.email')}</dt><dd dir="ltr">{auth.email}</dd></div>
+            {auth.profile?.phone && <div><dt>{t('auth.phone')}</dt><dd dir="ltr">{auth.profile.phone}</dd></div>}
+            {auth.profile?.seat && <div><dt>{t('auth.seat')}</dt><dd>{auth.profile.seat}</dd></div>}
+          </dl>
+        ) : <p className="profile-hint">{t('me.guestHint')}</p>}
+      </div>
+      <div className="profile-actions">
+        <button type="button" className="btn ghost sm profile-action" onClick={() => setAuthOpen(true)}>
+          <Icon name="user" size={16} />{t(auth.email ? 'me.editProfile' : 'auth.customerSignIn')}
+        </button>
+        {auth.email && <button type="button" className="btn ghost sm profile-action" onClick={() => void auth.signOut()}>
+          {t('auth.signOut')}
+        </button>}
+      </div>
+    </section>
   )
-  if (!data) return frame(<div className="body">{accountButton}<LoadState error={error} onRetry={reload} /></div>)
+  if (!data) return frame(<div className="body">{accountPanel}<LoadState error={error} onRetry={reload} /></div>)
 
   const tabs: [MeTab, string][] = [['orders', 'me.tabOrders'], ['coins', 'me.tabCoins'], ['favs', 'me.tabFavs']]
   let content: React.ReactNode
@@ -169,7 +193,7 @@ export function MePage() {
   }
   return frame(
     <div className="body">
-      {accountButton}
+      {accountPanel}
       <div className="tabsm" role="tablist">{tabs.map(([k, label]) => <button key={k} type="button" role="tab" className="pill" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t(label)}</button>)}</div>
       {content}
       {placed && <dialog ref={placedDialog} className="placed-modal" aria-label={t('dep.thanks')}
