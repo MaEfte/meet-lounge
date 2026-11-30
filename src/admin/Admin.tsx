@@ -15,9 +15,10 @@ import { EventsTab } from './EventsTab'
 import { OffersTab } from './OffersTab'
 import { StatsTab } from './StatsTab'
 import { BrandTab } from './BrandTab'
+import { InPersonTab } from './InPersonTab'
 
-type Tab = 'orders' | 'menu' | 'coins' | 'events' | 'offers' | 'stats' | 'brand'
-const TABS: [Tab, string][] = [['orders', 'admin.tabOrders'], ['menu', 'admin.tabMenu'], ['coins', 'admin.tabCoins'], ['events', 'admin.tabEvents'], ['offers', 'admin.tabOffers'], ['stats', 'admin.tabStats'], ['brand', 'admin.tabBrand']]
+type Tab = 'orders' | 'inPerson' | 'menu' | 'coins' | 'events' | 'offers' | 'stats' | 'brand'
+const TABS: [Tab, string][] = [['orders', 'admin.tabOrders'], ['inPerson', 'admin.tabInPerson'], ['menu', 'admin.tabMenu'], ['coins', 'admin.tabCoins'], ['events', 'admin.tabEvents'], ['offers', 'admin.tabOffers'], ['stats', 'admin.tabStats'], ['brand', 'admin.tabBrand']]
 
 const COLS: OrderStatus[] = ['new', 'prep', 'ready', 'out', 'done', 'cancelled']
 const NEXT: Record<string, string> = { new: 'admin.startPrep', prep: 'admin.markReady', ready: 'admin.markDone', out: 'admin.markDone' }
@@ -111,6 +112,13 @@ export default function Admin() {
       {tab === 'menu' && <MenuTab owner={owner} />}
       {tab === 'coins' && <CoinsTab owner={owner} />}
       {tab === 'events' && <EventsTab owner={owner} />}
+      {tab === 'inPerson' && (settings.data && menu.data && syrups.data
+        ? <InPersonTab menu={menu.data} syrups={syrups.data} settings={settings.data} />
+        : <div className="apane">
+          {(settings.error || menu.error || syrups.error)
+            ? <p className="err" role="alert">{t('err.loadFailed')} <button type="button" className="btn ghost sm" onClick={() => { settings.reload(); menu.reload(); syrups.reload() }}>{t('common.refreshOrders')}</button></p>
+            : <p className="muted" role="status">{t('loading')}</p>}
+        </div>)}
       {tab === 'offers' && <OffersTab owner={owner} />}
       {tab === 'stats' && <StatsTab />}
       {tab === 'brand' && <BrandTab owner={owner} />}
@@ -139,11 +147,14 @@ export default function Admin() {
                 {L.length === 0 && <span className="muted sm">{t('admin.empty')}</span>}
                 {L.map((o) => (
                   <div key={o.n} className={`ocard${o.mine ? ' mine' : ''}`}>
-                    <div className="h"><span>#{n(o.n)}</span><span className="pillst">{t(`bag.mode${o.mode[0].toUpperCase()}${o.mode.slice(1)}`)}{o.table ? ` ${n(+o.table)}` : ''}</span></div>
+                    <div className="h"><span>#{n(o.n)}</span><span className="order-badges">
+                      {o.staffOrder && <span className="pillst">{t('admin.tabInPerson')}</span>}
+                      <span className="pillst">{t(`bag.mode${o.mode[0].toUpperCase()}${o.mode.slice(1)}`)}{o.table ? ` ${n(+o.table)}` : ''}</span>
+                    </span></div>
                     <div className="order-items sm">
                       {o.items.map((item, index) => <div className="order-item" key={`${item.itemId}-${index}`}>{itemLabel(item)}</div>)}
                     </div>
-                    <div className="muted sm">{o.who} · {price(o.total)}</div>
+                    <div className="muted sm">{o.staffOrder && !o.who ? t('admin.walkIn') : o.who}{o.customerPhone ? ` · ${o.customerPhone}` : ''} · {price(o.total)}</div>
                     <time className="muted sm" dateTime={o.at}>{new Date(o.at).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</time>
                     {o.address && <div className="muted sm">{o.address}</div>}
                     {o.comment && <div className="order-comment"><b className="sm">{t('admin.staffComment')}</b><div className="sm">{o.comment}</div></div>}
