@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './admin.css'
 import { useI18n } from '../i18n'
 import { repos } from '../repos'
@@ -28,6 +28,8 @@ function OrderDepositImage({ orderN }: { orderN: number }) {
   const { t } = useI18n()
   const [url, setUrl] = useState<string>()
   const [error, setError] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const preview = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     let active = true
@@ -39,9 +41,31 @@ function OrderDepositImage({ orderN }: { orderN: number }) {
     return () => { active = false }
   }, [orderN])
 
+  useEffect(() => {
+    const dialog = preview.current
+    if (!dialog) return
+    if (previewOpen && !dialog.open) dialog.showModal()
+    if (!previewOpen && dialog.open) dialog.close()
+  }, [previewOpen])
+
   if (error) return <span className="muted sm" role="alert">{t('err.loadFailed')}</span>
   if (!url) return <span className="muted sm" role="status">{t('loading')}</span>
-  return <img className="dep-proof-image" src={url} alt={t('dep.proofPreview')} />
+  return (
+    <>
+      <button type="button" className="deposit-image-button" aria-label={t('admin.viewDepositImage')} onClick={() => setPreviewOpen(true)}>
+        <img className="dep-proof-image" src={url} alt="" />
+      </button>
+      <dialog ref={preview} className="deposit-image-modal" aria-label={t('dep.proofPreview')}
+        onCancel={(e) => { e.preventDefault(); setPreviewOpen(false) }}
+        onClick={(e) => { if (e.target === e.currentTarget) setPreviewOpen(false) }}>
+        <div className="deposit-image-modal-head">
+          <span>{t('dep.proofPreview')}</span>
+          <button type="button" className="admin-modal-close" aria-label={t('common.close')} onClick={() => setPreviewOpen(false)}>×</button>
+        </div>
+        <img src={url} alt={t('dep.proofPreview')} />
+      </dialog>
+    </>
+  )
 }
 
 /**

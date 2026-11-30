@@ -498,6 +498,7 @@
   "dep.writeOrder": "لطفاً شماره سفارش {n} را در توضیحات واریز بنویسید.",
   "dep.proofOptional": "تصویر واریز ",
   "dep.proofPreview": "تصویر واریز بارگذاری‌شده",
+  "admin.viewDepositImage": "نمایش تصویر واریز",
   "dep.proofSaved": "تصویر واریز بارگذاری شد.",
   "dep.orderNo": "شماره سفارش",
   "dep.paid": "پرداخت شد ♥",
