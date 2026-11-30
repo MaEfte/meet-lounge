@@ -86,7 +86,7 @@ export function AuthPanel({ mode, note, onClose, email: initialEmail, phone: ini
                 fullName: fullName.trim(), seat: seat.trim(), phone: phone.trim(),
               }), t('auth.accountCreated')).then((ok) => { if (ok) onClose() })
             } else {
-              void run(() => a.signInPassword(email.trim(), pw)).then((ok) => { if (ok && signInOnly) onClose() })
+              void run(() => a.signInPassword(email.trim(), pw)).then((ok) => { if (ok) onClose() })
             }
           }}>
             {!staffMode && registering && <label className="field">{t('auth.fullName')}

@@ -151,7 +151,6 @@ export function BagPage() {
     }
     cart.setAddress(deliverySeat.trim())
     setDeliverySeatOpen(false)
-    void place({}, deliverySeat.trim())
   }
   const treats = cart.lines.reduce((a, l) => a + l.qty, 0)
   const rewardLines = cart.lines.filter((l) => l.free)
@@ -219,6 +218,7 @@ export function BagPage() {
         onClick={(e) => { if (e.target === e.currentTarget) setMugDialogOpen(false) }}>
         <h2 id="mug-dialog-title" className="script">{t('bag.mugTitle')}</h2>
         <p>{t('bag.mugPrompt', { price: price(data.settings.reusableMugDiscount) })}</p>
+        <p className="muted sm">{t('bag.ownMugHint')}</p>
         <div className="mug-options">
           {mugEligibleLines.map(({ line, index }) => {
             const name = t(`item.${line.itemId}.name`)
@@ -230,6 +230,9 @@ export function BagPage() {
             </label>
           })}
         </div>
+        <label className="field">{t('bag.staffComment')}
+          <textarea rows={2} value={comment} placeholder={t('bag.staffCommentHint')} onChange={(e) => setComment(e.target.value)} maxLength={500} />
+        </label>
         {mugSavings > 0 && <p className="mug-savings">{t('bag.mugSaving', { price: price(mugSavings) })}</p>}
         {err && <p className="err" role="alert">{err}</p>}
         <div className="mug-actions">
@@ -265,9 +268,6 @@ export function BagPage() {
           <label className="field">{t('bag.addressLabel')}
             <textarea rows={2} value={cart.address} placeholder={t('bag.addressHint')} onChange={(e) => cart.setAddress(e.target.value)} maxLength={300} />
           </label>)} */}
-        <label className="field">{t('bag.staffComment')}
-          <textarea rows={2} value={comment} placeholder={t('bag.staffCommentHint')} onChange={(e) => setComment(e.target.value)} maxLength={500} />
-        </label>
         {err && <p className="err" role="alert">{err}</p>}
         <div className="sum">
           {/* <div><span>{t('bag.subtotal')}</span><span>{price(totals.subtotal)}</span></div> */}

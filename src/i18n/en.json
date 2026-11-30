@@ -192,6 +192,7 @@
   "bag.orderPlaced": "Order {n} placed",
   "bag.mugTitle": "A greener cup",
   "bag.mugPrompt": "If you’ll enjoy these drinks in the cafe, choose reusable mugs to save trees and save {price} per drink.",
+  "bag.ownMugHint": "Bringing your own mug? Select how many drinks you’ll have in it above, then leave a note for the staff below.",
   "bag.mugCountLabel": "Reusable mugs for {name}",
   "bag.mugSaving": "You’ll save {price} on this order.",
   "bag.mugCount": "{n} reusable mug(s)",
