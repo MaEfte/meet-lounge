@@ -112,7 +112,8 @@ export default function Admin() {
     const milk = milkIndex !== undefined && (milkIndex > 0 || menuItem?.milk) ? MILKS[milkIndex] : undefined
     if (milk) details.push(t(milk))
     if (item.mugQty) details.push(t('bag.mugCount', { n: n(item.mugQty) }))
-    return { title: `${n(item.qty)}× ${t(`item.${item.itemId}.name`)}`, details: details.join(' · ') }
+    const name = menuItem?.name[lang] || t(`item.${item.itemId}.name`)
+    return { title: `${n(item.qty)}× ${name}`, details: details.join(' · ') }
   }
   const estimatedCoins = (order: Order) => order.items.reduce(
     (total, item) => total + item.qty * (menu.data?.find((m) => m.id === item.itemId)?.coinsEarned ?? 0),
