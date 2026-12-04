@@ -114,6 +114,10 @@ export default function Admin() {
     if (item.mugQty) details.push(t('bag.mugCount', { n: n(item.mugQty) }))
     return `${n(item.qty)}× ${t(`item.${item.itemId}.name`)}${details.length ? ` (${details.join(' · ')})` : ''}`
   }
+  const estimatedCoins = (order: Order) => order.items.reduce(
+    (total, item) => total + item.qty * (menu.data?.find((m) => m.id === item.itemId)?.coinsEarned ?? 0),
+    0,
+  )
   return (
     <section className="admin" aria-label={t('admin.title', { brand: t('brand.name') })}>
       <div className="ahead">
@@ -179,6 +183,7 @@ export default function Admin() {
                       {o.items.map((item, index) => <div className="order-item" key={`${item.itemId}-${index}`}>{itemLabel(item)}</div>)}
                     </div>
                     <div className="muted sm">{o.staffOrder && !o.who ? t('admin.walkIn') : o.who}{o.customerPhone ? ` · ${o.customerPhone}` : ''} · {price(o.total)}</div>
+                    {o.staffOrder && menu.data && <div className="muted sm">{t('admin.inPersonCoinsEstimate', { n: n(estimatedCoins(o)) })}</div>}
                     <time className="muted sm" dateTime={o.at}>{new Date(o.at).toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</time>
                     {o.address && <div className="muted sm">{o.address}</div>}
                     {o.comment && <div className="order-comment"><b className="sm">{t('admin.staffComment')}</b><div className="sm">{o.comment}</div></div>}
